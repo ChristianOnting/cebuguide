@@ -1,6 +1,7 @@
 package com.cebuguide.backend.service;
 
 import com.cebuguide.backend.dto.SpotRequest;
+import com.cebuguide.backend.exception.ConflictException;
 import com.cebuguide.backend.exception.FieldValidationException;
 import com.cebuguide.backend.exception.NotFoundException;
 import com.cebuguide.backend.model.Category;
@@ -8,6 +9,9 @@ import com.cebuguide.backend.model.Spot;
 import com.cebuguide.backend.repository.CategoryRepository;
 import com.cebuguide.backend.repository.SpotRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +23,9 @@ import java.util.Set;
 
 @Service
 public class SpotService {
+
+    /** The directory shows at most 12 spots per page (FR-006). */
+    public static final int PAGE_SIZE = 12;
 
     private static final Set<String> STATUSES = Set.of("ALL", "ACTIVE", "INACTIVE");
 
@@ -55,8 +62,29 @@ public class SpotService {
         return find(id);
     }
 
+    /** Directory search for tourists and guests: active spots, keyword and category together, sorted by name. */
+    @Transactional(readOnly = true)
+    public Page<Spot> publicSearch(String keyword, Long categoryId, String sort, int page) {
+        Sort.Direction direction = "desc".equalsIgnoreCase(sort) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), PAGE_SIZE, Sort.by(direction, "name").and(Sort.by("id")));
+        return spots.publicSearch(keyword == null ? "" : keyword.trim(), categoryId == null ? 0L : categoryId, pageRequest);
+    }
+
+    /** A deactivated spot is not shown to tourists. */
+    @Transactional(readOnly = true)
+    public Spot getActive(Long id) {
+        Spot spot = find(id);
+        if (!spot.isActive()) {
+            throw new NotFoundException("This spot is no longer available.");
+        }
+        return spot;
+    }
+
     @Transactional
     public Spot create(SpotRequest request) {
+        if (spots.existsByNameIgnoreCase(request.name().trim())) {
+            throw new ConflictException("name", "A spot with this name already exists.");
+        }
         Spot spot = new Spot();
         apply(spot, request);
         return spots.save(spot);
@@ -65,6 +93,9 @@ public class SpotService {
     @Transactional
     public Spot update(Long id, SpotRequest request) {
         Spot spot = find(id);
+        if (spots.existsByNameIgnoreCaseAndIdNot(request.name().trim(), id)) {
+            throw new ConflictException("name", "A spot with this name already exists.");
+        }
         apply(spot, request);
         return spots.save(spot);
     }
