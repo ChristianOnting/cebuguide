@@ -95,6 +95,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/register", "/api/auth/login",
                                 "/api/auth/forgot-password", "/api/auth/reset-password",
                                 "/api/auth/reset-password/validate").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/spots", "/api/spots/*", "/api/categories").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/tourist/**").hasRole("TOURIST")
                         .anyRequest().authenticated())
