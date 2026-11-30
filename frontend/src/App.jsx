@@ -13,6 +13,8 @@ import AdminUsers from './pages/AdminUsers.jsx'
 import AdminSpots from './pages/AdminSpots.jsx'
 import SpotForm from './pages/SpotForm.jsx'
 import AdminCategories from './pages/AdminCategories.jsx'
+import Spots from './pages/Spots.jsx'
+import SpotDetails from './pages/SpotDetails.jsx'
 import Profile from './pages/Profile.jsx'
 import ChangePassword from './pages/ChangePassword.jsx'
 import Unauthorized from './pages/Unauthorized.jsx'
@@ -39,6 +41,12 @@ export default function App() {
       <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
       <Route path="/forgot-password" element={<GuestOnly><ForgotPassword /></GuestOnly>} />
       <Route path="/reset-password" element={<ResetPassword />} />
+
+      {/* The directory is public: visitors and logged-in users can browse spots. */}
+      <Route element={<Layout />}>
+        <Route path="/spots" element={<Spots />} />
+        <Route path="/spots/:id" element={<SpotDetails />} />
+      </Route>
 
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
