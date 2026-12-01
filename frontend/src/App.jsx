@@ -15,6 +15,9 @@ import SpotForm from './pages/SpotForm.jsx'
 import AdminCategories from './pages/AdminCategories.jsx'
 import Spots from './pages/Spots.jsx'
 import SpotDetails from './pages/SpotDetails.jsx'
+import Itineraries from './pages/Itineraries.jsx'
+import ItineraryForm from './pages/ItineraryForm.jsx'
+import ItineraryDetail from './pages/ItineraryDetail.jsx'
 import Profile from './pages/Profile.jsx'
 import ChangePassword from './pages/ChangePassword.jsx'
 import Unauthorized from './pages/Unauthorized.jsx'
@@ -56,6 +59,10 @@ export default function App() {
 
           <Route element={<ProtectedRoute roles={['TOURIST']} />}>
             <Route path="/tourist/dashboard" element={<TouristDashboard />} />
+            <Route path="/itineraries" element={<Itineraries />} />
+            <Route path="/itineraries/new" element={<ItineraryForm />} />
+            <Route path="/itineraries/:id" element={<ItineraryDetail />} />
+            <Route path="/itineraries/:id/edit" element={<ItineraryForm />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={['ADMIN']} />}>
