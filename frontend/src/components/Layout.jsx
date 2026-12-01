@@ -7,6 +7,7 @@ const MENUS = {
   TOURIST: [
     { to: '/tourist/dashboard', label: 'Dashboard' },
     { to: '/spots', label: 'Explore Spots' },
+    { to: '/itineraries', label: 'My Itineraries' },
     { to: '/profile', label: 'My Profile' },
     { to: '/change-password', label: 'Change Password' },
   ],

@@ -2,6 +2,7 @@ package com.cebuguide.backend.controller;
 
 import com.cebuguide.backend.dto.CategoryRef;
 import com.cebuguide.backend.dto.PagedSpots;
+import com.cebuguide.backend.dto.SpotOption;
 import com.cebuguide.backend.dto.SpotResponse;
 import com.cebuguide.backend.dto.SpotSummary;
 import com.cebuguide.backend.model.Spot;
@@ -37,6 +38,12 @@ public class PublicSpotController {
         Page<Spot> result = spotService.publicSearch(keyword, categoryId, sort, page);
         return new PagedSpots(result.getContent().stream().map(SpotSummary::from).toList(),
                 result.getNumber(), result.getSize(), result.getTotalPages(), result.getTotalElements());
+    }
+
+    /** Names of all active spots, for the "add a spot" drop-down in the planner. */
+    @GetMapping("/spots/options")
+    public List<SpotOption> options() {
+        return spotService.activeOptions().stream().map(SpotOption::from).toList();
     }
 
     @GetMapping("/spots/{id}")

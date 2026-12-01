@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import { useAuth } from '../auth/AuthContext.jsx'
+import AddToItinerary from '../components/AddToItinerary.jsx'
 
 export default function SpotDetails() {
   const { id } = useParams()
+  const { user } = useAuth()
   const [spot, setSpot] = useState(null)
   const [error, setError] = useState('')
 
@@ -49,6 +52,12 @@ export default function SpotDetails() {
           </dd>
         </dl>
       </section>
+      {user?.role === 'TOURIST' && <AddToItinerary spot={spot} />}
+      {!user && (
+        <p className="muted">
+          <Link to="/login">Log in</Link> as a tourist to add this spot to an itinerary.
+        </p>
+      )}
     </>
   )
 }

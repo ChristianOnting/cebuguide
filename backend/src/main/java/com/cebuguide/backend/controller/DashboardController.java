@@ -33,9 +33,9 @@ public class DashboardController {
         return new TouristDashboardResponse(
                 "Welcome, " + user.name() + "!",
                 user,
-                List.of("View your account profile", "Log in and out securely"),
-                List.of("Browse and search Cebu tourist spots", "See spots on an interactive map",
-                        "Plan day-by-day itineraries with routes and weather"));
+                List.of("Explore and search Cebu tourist spots", "Plan day-by-day itineraries and save them to your account",
+                        "Edit your profile and change your password"),
+                List.of("See spots on an interactive map", "Route, travel time, and weather for each itinerary day"));
     }
 
     @GetMapping("/admin/dashboard")
