@@ -102,3 +102,17 @@ td input[type='color'] { width: 52px; min-width: 0; height: 36px; padding: 2px; 
 .pager { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 8px 0 24px; }
 .empty { text-align: center; padding: 32px; }
 .detail .description { line-height: 1.6; }
+
+/* ---- Increment 3: itinerary planner ---- */
+.title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.day-card h2 { display: flex; align-items: baseline; gap: 10px; }
+.stop-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.stop-row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid #e3e9f0; }
+.stop-main { display: flex; gap: 12px; flex: 1; min-width: 260px; }
+.stop-number { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.stop-info { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.note-line { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+.note-line input { flex: 1; padding: 6px 10px; border: 1px solid #b8c4d1; border-radius: 6px; font-size: 0.9rem; }
+.stop-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.stop-actions select { padding: 5px 8px; border: 1px solid #b8c4d1; border-radius: 6px; font-size: 0.85rem; background: #fff; }
+.tag.unavailable { border-color: #a82424; color: #a82424; }

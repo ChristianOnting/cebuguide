@@ -13,6 +13,8 @@ public interface SpotRepository extends JpaRepository<Spot, Long> {
 
     long countByCategoryId(Long categoryId);
 
+    List<Spot> findByActiveTrueOrderByNameAsc();
+
     boolean existsByNameIgnoreCase(String name);
 
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);

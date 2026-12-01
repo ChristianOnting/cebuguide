@@ -70,6 +70,11 @@ public class SpotService {
         return spots.publicSearch(keyword == null ? "" : keyword.trim(), categoryId == null ? 0L : categoryId, pageRequest);
     }
 
+    @Transactional(readOnly = true)
+    public List<Spot> activeOptions() {
+        return spots.findByActiveTrueOrderByNameAsc();
+    }
+
     /** A deactivated spot is not shown to tourists. */
     @Transactional(readOnly = true)
     public Spot getActive(Long id) {
