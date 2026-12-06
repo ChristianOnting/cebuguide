@@ -1,5 +1,6 @@
 package com.cebuguide.backend.controller;
 
+import com.cebuguide.backend.dto.PageResponse;
 import com.cebuguide.backend.dto.SpotRequest;
 import com.cebuguide.backend.dto.SpotResponse;
 import com.cebuguide.backend.service.SpotService;
@@ -15,8 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 /** Spot management for administrators (FR-008 to FR-011 and FR-014). */
 @RestController
 @RequestMapping("/api/admin/spots")
@@ -29,9 +28,11 @@ public class AdminSpotController {
     }
 
     @GetMapping
-    public List<SpotResponse> list(@RequestParam(name = "q", required = false) String keyword,
-                                   @RequestParam(name = "status", defaultValue = "ALL") String status) {
-        return spotService.adminList(keyword, status).stream().map(SpotResponse::from).toList();
+    public PageResponse<SpotResponse> list(@RequestParam(name = "q", required = false) String keyword,
+                                           @RequestParam(name = "status", defaultValue = "ALL") String status,
+                                           @RequestParam(name = "page", defaultValue = "0") int page,
+                                           @RequestParam(name = "size", defaultValue = "15") int size) {
+        return PageResponse.from(spotService.adminList(keyword, status, page, size), SpotResponse::from);
     }
 
     @GetMapping("/{id}")

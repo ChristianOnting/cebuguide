@@ -20,16 +20,25 @@ public interface SpotRepository extends JpaRepository<Spot, Long> {
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 
     /** Administrator search: keyword in name or description, and status ALL, ACTIVE, or INACTIVE. */
-    @Query("""
+    @Query(value = """
             select s from Spot s
             where (lower(s.name) like lower(concat('%', :keyword, '%'))
                    or lower(s.description) like lower(concat('%', :keyword, '%')))
               and (:status = 'ALL'
                    or (:status = 'ACTIVE' and s.active = true)
                    or (:status = 'INACTIVE' and s.active = false))
-            order by s.name asc
+            """,
+            countQuery = """
+            select count(s) from Spot s
+            where (lower(s.name) like lower(concat('%', :keyword, '%'))
+                   or lower(s.description) like lower(concat('%', :keyword, '%')))
+              and (:status = 'ALL'
+                   or (:status = 'ACTIVE' and s.active = true)
+                   or (:status = 'INACTIVE' and s.active = false))
             """)
-    List<Spot> adminSearch(@Param("keyword") String keyword, @Param("status") String status);
+    Page<Spot> adminSearch(@Param("keyword") String keyword, @Param("status") String status, Pageable pageable);
+
+    Page<Spot> findByActiveTrue(Pageable pageable);
 
     /** Directory search for tourists and guests: active spots only, keyword and category together (FR-002, FR-003, FR-005). */
     @Query(value = """
