@@ -56,6 +56,7 @@ public class PasswordService {
     public void updatePassword(User user, String newPassword) {
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setPasswordChangedAt(Instant.now().truncatedTo(ChronoUnit.SECONDS));
+        user.clearLoginFailures();
         users.save(user);
     }
 

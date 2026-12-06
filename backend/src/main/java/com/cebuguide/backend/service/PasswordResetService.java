@@ -28,6 +28,9 @@ public class PasswordResetService {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    /** A second reset request within this time is ignored, so the form cannot be used to flood an inbox. */
+    private static final long RESEND_SECONDS = 60;
+
     private final UserRepository users;
     private final PasswordResetTokenRepository tokens;
     private final PasswordService passwordService;
@@ -49,6 +52,11 @@ public class PasswordResetService {
     public void requestReset(String rawEmail) {
         tokens.deleteByExpiresAtBefore(Instant.now());
         users.findByEmailIgnoreCase(rawEmail.trim()).ifPresent(user -> {
+            boolean sentJustNow = tokens.findFirstByUserIdOrderByCreatedAtDesc(user.getId())
+                    .filter(t -> t.getCreatedAt().isAfter(Instant.now().minusSeconds(RESEND_SECONDS))).isPresent();
+            if (sentJustNow) {
+                return;
+            }
             tokens.deleteByUserId(user.getId());
             String rawToken = newToken();
             tokens.save(new PasswordResetToken(hash(rawToken), user, Instant.now().plus(tokenMinutes, ChronoUnit.MINUTES)));
