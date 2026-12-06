@@ -116,3 +116,7 @@ td input[type='color'] { width: 52px; min-width: 0; height: 36px; padding: 2px; 
 .stop-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .stop-actions select { padding: 5px 8px; border: 1px solid #b8c4d1; border-radius: 6px; font-size: 0.85rem; background: #fff; }
 .tag.unavailable { border-color: #a82424; color: #a82424; }
+
+/* ---- Hardening: pager ---- */
+.pager { flex-wrap: wrap; }
+.pager button.small:not(.ghost) { background: var(--blue); color: #fff; }
