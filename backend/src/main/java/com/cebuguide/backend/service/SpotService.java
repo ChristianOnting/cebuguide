@@ -27,6 +27,10 @@ public class SpotService {
     /** The directory shows at most 12 spots per page (FR-006). */
     public static final int PAGE_SIZE = 12;
 
+    /** The most spots that one admin page or one drop-down may return. */
+    public static final int MAX_PAGE_SIZE = 50;
+    private static final int MAX_OPTIONS = 500;
+
     private static final Set<String> STATUSES = Set.of("ALL", "ACTIVE", "INACTIVE");
 
     private final SpotRepository spots;
@@ -51,10 +55,12 @@ public class SpotService {
 
     /** All spots (active and inactive) for the administrator, optionally filtered. */
     @Transactional(readOnly = true)
-    public List<Spot> adminList(String keyword, String status) {
+    public Page<Spot> adminList(String keyword, String status, int page, int size) {
         String k = keyword == null ? "" : keyword.trim();
         String s = status == null ? "ALL" : status.trim().toUpperCase(Locale.ROOT);
-        return spots.adminSearch(k, STATUSES.contains(s) ? s : "ALL");
+        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE),
+                Sort.by("name").and(Sort.by("id")));
+        return spots.adminSearch(k, STATUSES.contains(s) ? s : "ALL", pageRequest);
     }
 
     @Transactional(readOnly = true)
@@ -72,7 +78,7 @@ public class SpotService {
 
     @Transactional(readOnly = true)
     public List<Spot> activeOptions() {
-        return spots.findByActiveTrueOrderByNameAsc();
+        return spots.findByActiveTrue(PageRequest.of(0, MAX_OPTIONS, Sort.by("name"))).getContent();
     }
 
     /** A deactivated spot is not shown to tourists. */

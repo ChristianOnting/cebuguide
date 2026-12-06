@@ -1,25 +1,27 @@
 import { useEffect, useState } from 'react'
 import api, { errorMessage } from '../api'
+import Pager from '../components/Pager.jsx'
 
 export default function AdminUsers() {
-  const [users, setUsers] = useState(null)
+  const [data, setData] = useState(null)
+  const [page, setPage] = useState(0)
   const [error, setError] = useState('')
 
   useEffect(() => {
     api
-      .get('/admin/users')
-      .then((res) => setUsers(res.data))
+      .get('/admin/users', { params: { page } })
+      .then((res) => setData(res.data))
       .catch((err) => setError(errorMessage(err)))
-  }, [])
+  }, [page])
 
   if (error) return <div className="alert error">{error}</div>
-  if (!users) return <p className="center">Loading...</p>
+  if (!data) return <p className="center">Loading...</p>
 
   return (
     <>
       <h1>Users</h1>
-      <p className="muted">{users.length} registered accounts</p>
-      <section className="card">
+      <p className="muted">{data.totalItems} registered accounts</p>
+      <section className="card table-scroll">
         <table>
           <thead>
             <tr>
@@ -31,7 +33,7 @@ export default function AdminUsers() {
             </tr>
           </thead>
           <tbody>
-            {users.map((u) => (
+            {data.items.map((u) => (
               <tr key={u.id}>
                 <td>{u.id}</td>
                 <td>{u.name}</td>
@@ -43,6 +45,7 @@ export default function AdminUsers() {
           </tbody>
         </table>
       </section>
+      <Pager page={data.page} totalPages={data.totalPages} onChange={setPage} />
     </>
   )
 }
