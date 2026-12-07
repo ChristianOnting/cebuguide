@@ -4,6 +4,33 @@ import api, { errorMessage } from '../api'
 import { useAuth } from '../auth/AuthContext.jsx'
 import AddToItinerary from '../components/AddToItinerary.jsx'
 
+// Big photo with small previews; a colored tile when the spot has no photos yet.
+function Gallery({ spot }) {
+  const [active, setActive] = useState(0)
+  const photos = spot.photos || []
+  if (photos.length === 0) {
+    return (
+      <div className="thumb placeholder wide" style={{ background: spot.category.markerColor }}>
+        {spot.name.charAt(0)}
+      </div>
+    )
+  }
+  return (
+    <div className="gallery">
+      <img className="gallery-main" src={photos[Math.min(active, photos.length - 1)].url} alt={spot.name} />
+      {photos.length > 1 && (
+        <div className="gallery-thumbs">
+          {photos.map((p, i) => (
+            <button key={p.id} className={`gallery-thumb ${i === active ? 'current' : ''}`} onClick={() => setActive(i)} aria-label={`Show photo ${i + 1}`}>
+              <img src={p.thumbUrl} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function SpotDetails() {
   const { id } = useParams()
   const { user } = useAuth()
@@ -32,9 +59,7 @@ export default function SpotDetails() {
         <Link to="/spots">Back to all spots</Link>
       </p>
       <section className="card detail">
-        <div className="thumb placeholder wide" style={{ background: spot.category.markerColor }}>
-          {spot.name.charAt(0)}
-        </div>
+        <Gallery spot={spot} />
         <h1>{spot.name}</h1>
         <p>
           <span className="tag" style={{ borderColor: spot.category.markerColor, color: spot.category.markerColor }}>

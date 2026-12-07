@@ -8,8 +8,9 @@ public record SpotSummary(Long id, String name, CategoryRef category, String exc
     private static final int EXCERPT_LENGTH = 150;
 
     public static SpotSummary from(Spot s) {
+        String thumbnail = s.getPhotos().isEmpty() ? null : ImageUrls.optimized(s.getPhotos().get(0).getUrl(), 600);
         return new SpotSummary(s.getId(), s.getName(), CategoryRef.from(s.getCategory()),
-                excerpt(s.getDescription()), s.isIndoor(), null);
+                excerpt(s.getDescription()), s.isIndoor(), thumbnail);
     }
 
     static String excerpt(String description) {

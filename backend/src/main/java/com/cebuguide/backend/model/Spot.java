@@ -1,9 +1,13 @@
 package com.cebuguide.backend.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "spots")
@@ -45,6 +49,12 @@ public class Spot {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** Photos stored in Cloudinary. The first one is the cover shown in the directory. */
+    @OneToMany(mappedBy = "spot", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
+    @OrderBy("sortOrder ASC, id ASC")
+    private List<SpotPhoto> photos = new ArrayList<>();
+
     public Spot() {
     }
 
@@ -57,6 +67,13 @@ public class Spot {
     @PreUpdate
     void onUpdate() {
         this.updatedAt = Instant.now();
+    }
+
+    public List<SpotPhoto> getPhotos() { return photos; }
+
+    public void addPhoto(SpotPhoto photo) {
+        photo.setSpot(this);
+        photos.add(photo);
     }
 
     public Long getId() { return id; }
