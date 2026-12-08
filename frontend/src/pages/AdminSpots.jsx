@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import Pager from '../components/Pager.jsx'
 
 export default function AdminSpots() {
   const location = useLocation()
-  const [spots, setSpots] = useState(null)
+  const [data, setData] = useState(null)
+  const [page, setPage] = useState(0)
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('ALL')
   const [message, setMessage] = useState(location.state?.saved ? 'The spot has been saved.' : '')
@@ -12,13 +14,13 @@ export default function AdminSpots() {
 
   const load = useCallback(() => {
     api
-      .get('/admin/spots', { params: { q, status } })
+      .get('/admin/spots', { params: { q, status, page } })
       .then((res) => {
-        setSpots(res.data)
+        setData(res.data)
         setError('')
       })
       .catch((err) => setError(errorMessage(err)))
-  }, [q, status])
+  }, [q, status, page])
 
   // Search as the administrator types (with a short pause).
   useEffect(() => {
@@ -46,8 +48,14 @@ export default function AdminSpots() {
       <h1>Spots</h1>
       <p className="muted">Add, edit, and deactivate tourist spots</p>
       <div className="toolbar">
-        <input type="search" placeholder="Search by name or description" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search spots" />
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status filter">
+        <input type="search" placeholder="Search by name or description" value={q} onChange={(e) => {
+            setQ(e.target.value)
+            setPage(0)
+          }} aria-label="Search spots" />
+        <select value={status} onChange={(e) => {
+            setStatus(e.target.value)
+            setPage(0)
+          }} aria-label="Status filter">
           <option value="ALL">All spots</option>
           <option value="ACTIVE">Active only</option>
           <option value="INACTIVE">Deactivated only</option>
@@ -59,9 +67,9 @@ export default function AdminSpots() {
       </div>
       {message && <div className="alert success">{message}</div>}
       {error && <div className="alert error">{error}</div>}
-      {!spots ? (
+      {!data ? (
         <p className="center">Loading...</p>
-      ) : spots.length === 0 ? (
+      ) : data.items.length === 0 ? (
         <div className="card">No spots found.</div>
       ) : (
         <section className="card table-scroll">
@@ -76,7 +84,7 @@ export default function AdminSpots() {
               </tr>
             </thead>
             <tbody>
-              {spots.map((s) => (
+              {data.items.map((s) => (
                 <tr key={s.id}>
                   <td>
                     {s.name}
@@ -108,6 +116,7 @@ export default function AdminSpots() {
           </table>
         </section>
       )}
+      {data && <Pager page={data.page} totalPages={data.totalPages} onChange={setPage} />}
     </>
   )
 }

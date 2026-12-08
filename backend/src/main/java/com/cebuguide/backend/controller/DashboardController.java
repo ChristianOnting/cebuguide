@@ -1,15 +1,19 @@
 package com.cebuguide.backend.controller;
 
 import com.cebuguide.backend.dto.AdminDashboardResponse;
+import com.cebuguide.backend.dto.PageResponse;
 import com.cebuguide.backend.dto.TouristDashboardResponse;
 import com.cebuguide.backend.dto.UserResponse;
 import com.cebuguide.backend.model.Role;
 import com.cebuguide.backend.repository.UserRepository;
 import com.cebuguide.backend.service.AuthService;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -46,7 +50,10 @@ public class DashboardController {
     }
 
     @GetMapping("/admin/users")
-    public List<UserResponse> allUsers() {
-        return users.findAllByOrderByCreatedAtDesc().stream().map(UserResponse::from).toList();
+    public PageResponse<UserResponse> allUsers(@RequestParam(name = "page", defaultValue = "0") int page,
+                                               @RequestParam(name = "size", defaultValue = "20") int size) {
+        PageRequest pageRequest = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 50),
+                Sort.by(Sort.Direction.DESC, "createdAt").and(Sort.by("id")));
+        return PageResponse.from(users.findAll(pageRequest), UserResponse::from);
     }
 }

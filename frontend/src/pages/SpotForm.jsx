@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import api, { errorMessage, fieldErrors } from '../api'
+import SpotPhotos from '../components/SpotPhotos.jsx'
 
 // Allowed area (the approximate bounding box of Cebu Province, FR-009).
 const LAT = [9.4, 11.4]
@@ -12,6 +13,8 @@ export default function SpotForm() {
   const { id } = useParams()
   const editing = Boolean(id)
   const navigate = useNavigate()
+  const location = useLocation()
+  const [photos, setPhotos] = useState([])
   const [form, setForm] = useState(EMPTY)
   const [categories, setCategories] = useState([])
   const [errors, setErrors] = useState({})
@@ -27,6 +30,7 @@ export default function SpotForm() {
         setCategories(cats.data)
         if (spot) {
           const s = spot.data
+          setPhotos(s.photos || [])
           setForm({
             name: s.name,
             description: s.description,
@@ -76,9 +80,14 @@ export default function SpotForm() {
       indoor: form.indoor,
     }
     try {
-      if (editing) await api.put(`/admin/spots/${id}`, payload)
-      else await api.post('/admin/spots', payload)
-      navigate('/admin/spots', { replace: true, state: { saved: true } })
+      if (editing) {
+        await api.put(`/admin/spots/${id}`, payload)
+        navigate('/admin/spots', { replace: true, state: { saved: true } })
+      } else {
+        // A new spot opens its edit page, so photos can be added right away.
+        const res = await api.post('/admin/spots', payload)
+        navigate(`/admin/spots/${res.data.id}/edit`, { replace: true, state: { created: true } })
+      }
     } catch (err) {
       setErrors(fieldErrors(err))
       setError(errorMessage(err))
@@ -95,6 +104,7 @@ export default function SpotForm() {
       <p className="muted">
         <Link to="/admin/spots">Back to spots</Link>
       </p>
+      {location.state?.created && <div className="alert success">The spot was added. You can now add photos below.</div>}
       <section className="card">
         {error && <div className="alert error">{error}</div>}
         <form onSubmit={handleSubmit} noValidate>
@@ -148,6 +158,7 @@ export default function SpotForm() {
           </button>
         </form>
       </section>
+      {editing && <SpotPhotos spotId={id} initial={photos} />}
     </>
   )
 }

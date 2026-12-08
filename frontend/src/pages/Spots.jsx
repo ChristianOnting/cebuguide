@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../api'
+import Pager from '../components/Pager.jsx'
 
 export default function Spots() {
   const [params, setParams] = useSearchParams()
@@ -48,6 +49,17 @@ export default function Spots() {
       .catch((err) => setError(errorMessage(err)))
   }, [q, category, sort, page])
 
+  // Jump back to the top when another page is opened, so the change is visible.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [page])
+
+  // A page number beyond the last page (for example from an old link) goes to the last page.
+  useEffect(() => {
+    if (data && data.totalPages > 0 && page >= data.totalPages) update({ page: data.totalPages - 1 || '' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
+
   return (
     <>
       <h1>Explore Cebu</h1>
@@ -75,7 +87,8 @@ export default function Spots() {
       ) : (
         <>
           <p className="muted small">
-            {data.totalItems} {data.totalItems === 1 ? 'spot' : 'spots'} found
+            Showing {data.page * data.pageSize + 1} to {data.page * data.pageSize + data.items.length} of {data.totalItems}{' '}
+            {data.totalItems === 1 ? 'spot' : 'spots'}
           </p>
           <div className="spot-grid">
             {data.items.map((s) => (
@@ -98,19 +111,7 @@ export default function Spots() {
               </Link>
             ))}
           </div>
-          {data.totalPages > 1 && (
-            <div className="pager">
-              <button className="small ghost" disabled={page <= 0} onClick={() => update({ page: page - 1 || '' })}>
-                Previous
-              </button>
-              <span>
-                Page {data.page + 1} of {data.totalPages}
-              </span>
-              <button className="small ghost" disabled={page + 1 >= data.totalPages} onClick={() => update({ page: page + 1 })}>
-                Next
-              </button>
-            </div>
-          )}
+          <Pager page={data.page} totalPages={data.totalPages} onChange={(p) => update({ page: p === 0 ? '' : p })} />
         </>
       )}
     </>

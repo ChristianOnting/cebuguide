@@ -127,3 +127,29 @@ backend/   Spring Boot API (config, controller, service, repository, model, dto,
 frontend/  React app (auth context, route guards, pages, layout)
 docs/      Increment completion reports
 ```
+
+## Running the backend tests
+
+The automated tests start the real application with an in-memory H2 database (profile `test`), and replace the
+Cloudinary photo service with a mock. They need no MySQL, no internet, and no environment variables.
+
+```
+cd backend
+./mvnw test        # Windows: .\mvnw.cmd test
+```
+
+The tests cover registration and login (valid, invalid, duplicate, lockout), 401 and 403 answers, the spot directory
+(search, paging), spot management (validation, duplicates, deactivation), the itinerary planner (valid, invalid,
+another user's itinerary, duplicate stops), and the photo integration (valid upload, rejected file, photo service down).
+
+## Environment variables for running the app
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `JWT_SECRET` | Yes | Key for login tokens (32 or more random characters) |
+| `ADMIN_PASSWORD` | Yes | Password of the seeded administrator account |
+| `DB_PASSWORD` | Yes | MySQL password (`DB_USERNAME`, `DB_HOST`, `DB_PORT`, `DB_NAME` are optional) |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | No | Gmail address and App Password for password reset emails |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | No | Spot photo uploads |
+
+Never commit these values.
